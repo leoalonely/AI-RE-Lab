@@ -9,7 +9,7 @@ from .reporting import render_report
 from .reproduction import reproduce
 from .scoring import score_response
 from .util import ROOT, find_tool, load_json, run, write_json
-from .validation import validate_response
+from .validation import validate_response, validate_response_coverage
 
 
 def path(value: str) -> Path:
@@ -42,7 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--input", required=True)
     p.add_argument("--output", required=True)
     p.add_argument("--template", choices=["function_analysis", "rewrite"], default="function_analysis")
-    p.add_argument("--max-chars", type=int, default=12000)
+    p.add_argument("--max-chars", type=int, default=0, help="Per-material character limit; 0 keeps complete extracted materials")
     p = sub.add_parser("ingest")
     p.add_argument("--input", required=True)
     p.add_argument("--output", required=True)
@@ -90,6 +90,9 @@ def main(argv: list[str] | None = None) -> int:
         print("Prompt and structured model input generated; no model was called.")
     elif args.command == "ingest":
         response = validate_response(load_json(path(args.input)))
+        if not response["model"]["is_fixture"]:
+            package = load_json(path(response["analysis_package"]))
+            validate_response_coverage(response, package)
         write_json(path(args.output), response)
         print(f"Validated response schema; {len(response['functions'])} function predictions; no code executed.")
     elif args.command == "score":

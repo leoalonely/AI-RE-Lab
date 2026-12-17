@@ -36,12 +36,13 @@ def reproduce(output: Path, build_root: Path) -> dict:
         "variants": variants,
         "experiment_configuration": {
             "language": "C17",
-            "optimization": "Release /O2 for A/B/C",
+            "optimization": "Release /O2 /Ob0 for A/B/C sample targets; shared no-inline setting supports per-function anchoring",
             "A": "symbols and full MSVC debug information",
             "B": "release product without /Zi or linker /DEBUG; no extra obfuscation",
             "C": "B plus reversible XOR string hiding; not cryptographic protection",
             "private_holdout_environment_present": bool(os.environ.get("AI_RE_HOLDOUT_DIR")),
-            "real_model_api_called": False,
+            "real_model_api_called_by_reproduce_command": False,
+            "historical_real_model_results": "not inferred; consult separately supplied real-model response records",
         },
         "privacy": "No full environment dump, user file inventory, absolute project path, credentials, or API keys recorded.",
     }

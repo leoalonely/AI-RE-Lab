@@ -64,6 +64,27 @@ def validate_response(data: Any) -> dict:
     return data
 
 
+def validate_response_coverage(data: Any, package: Any) -> dict:
+    """Require complete, exact function coverage for a real model response."""
+    data = _object(data, "response")
+    package = _object(package, "analysis_package")
+    if data.get("experiment_id") != package.get("experiment_id"):
+        raise ValueError("response and analysis_package experiment_id differ")
+    expected = [
+        function["function_id"]
+        for sample in package.get("samples", [])
+        for function in sample.get("functions", [])
+    ]
+    if len(expected) != len(set(expected)) or not expected:
+        raise ValueError("analysis_package function IDs must be non-empty and unique")
+    actual = [function["function_id"] for function in data.get("functions", [])]
+    missing = sorted(set(expected) - set(actual))
+    unexpected = sorted(set(actual) - set(expected))
+    if missing or unexpected:
+        raise ValueError(f"function coverage mismatch; missing={missing}; unexpected={unexpected}")
+    return data
+
+
 def validate_assessments(data: Any) -> dict:
     data = _object(data, "assessments")
     _required(data, {"schema_version", "experiment_id", "function_assessments"}, "assessments")

@@ -19,8 +19,13 @@ enable_testing()
 
 function(ai_re_apply_variant target)
   target_compile_definitions(${target} PRIVATE _CRT_SECURE_NO_WARNINGS)
-  target_compile_options(${target} PRIVATE /W4 /WX $<$<CONFIG:Release>:/O2>)
-  target_link_options(${target} PRIVATE /INCREMENTAL:NO)
+  # Keep catalogued source functions separate so opaque IDs can be anchored to
+  # address-specific disassembly. /Ob0 is identical across A/B/C and is measured
+  # as part of the experiment's build/runtime tradeoff.
+  target_compile_options(${target} PRIVATE /W4 /WX $<$<CONFIG:Release>:/O2> $<$<CONFIG:Release>:/Ob0>)
+  # MAP files stay in the ignored build tree and are used only to anchor local
+  # function IDs; source-name mappings are never included in model prompts.
+  target_link_options(${target} PRIVATE /INCREMENTAL:NO "/MAP:$<TARGET_FILE_DIR:${target}>/${target}.map")
   if(AI_RE_VARIANT STREQUAL "A")
     target_compile_options(${target} PRIVATE /Zi)
     target_link_options(${target} PRIVATE /DEBUG:FULL)

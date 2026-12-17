@@ -16,18 +16,18 @@ It does **not** claim “AI-proof”, “unbreakable”, or “impossible to rev
 | Variant | Controlled condition |
 |---|---|
 | **A** | Same C17/MSVC Release build with symbols and full debug information |
-| **B** | Same source and `/O2`, with release symbols/debug information removed |
+| **B** | Same source and `/O2` + `/Ob0`, with release symbols/debug information removed |
 | **C** | B plus reversible string hiding only; not cryptographic protection |
 
 The pipeline exports static materials, generates fixed prompts, ingests manually saved responses, validates their structure, applies separate reviewer labels, runs behavior tests for controlled fixtures, and generates traceable Markdown reports.
 
 ## What has actually been verified
 
-- **12/12 CTest tests** and **13/13 Python tests** pass locally; GitHub Actions repeats the pipeline on `windows-latest`.
+- **12/12 CTest tests** and **17/17 Python tests** pass locally; GitHub Actions repeats the pipeline on `windows-latest`.
 - A/B/C each pass the same **54 public behavior cases** (math 19, parser 18, FSM 17) with identical observable behavior.
 - Ten binary-level probes confirm selected plaintext strings are present in B and absent in C.
 - The controlled correct fixture passes **19/19** math cases; the intentionally wrong fixture passes **17/19**, proving the scorer records failures.
-- **Pipeline validation completed; no real-model benchmark has been run.** Token, rounds, and model-analysis time remain `null`, not invented values.
+- **Controlled pipeline validation completed.** A three-call real-model smoke run exposed incomplete coverage, ambiguous ID-to-address anchoring, and truncated legacy prompts; it is not presented as a valid comparative benchmark. No repeated real-model benchmark has been run. Token, rounds, and model-analysis time are recorded only when actually measured.
 
 Read the [Chinese build story](docs/build-story.zh-CN.md) for the motivation, implementation decisions, failures fixed during development, and current evidence.
 
@@ -41,7 +41,7 @@ Contributions are welcome through issues and pull requests. See [Contributing](C
 
 ## Experiment variants
 
-All variants use the same C17 sources, MSVC, x64 Release configuration, and `/O2` optimization.
+All variants use the same C17 sources, MSVC, x64 Release configuration, `/O2` optimization, and `/Ob0` for the sample targets. The shared `/Ob0` setting keeps catalogued functions separate so each opaque ID can be anchored to a complete address-specific disassembly body; its binary/runtime cost and reduced generalization to inlined builds are documented in the methodology.
 
 - **A**: symbols plus full compiler/linker debug information (`/Zi`, `/DEBUG:FULL`).
 - **B**: release artifacts without `/Zi` or linker `/DEBUG`; no additional obfuscation.
@@ -89,7 +89,7 @@ py -3.11 -m ai_re_lab.cli export --variant A --output exports/A
 py -3.11 -m ai_re_lab.cli prompt --input exports/A/analysis-package.json --output exports/A/prompt.md
 ```
 
-Export contains function IDs, static string candidates, PE headers, symbol-tool output, and disassembly. It never inserts ground-truth function purposes into the prompt. If a tool is unavailable, that material is marked unavailable/failed rather than replaced with invented output.
+Export contains opaque function IDs, static string candidates, PE headers, symbol-tool output, and address-anchored per-function disassembly. Complete extracted materials are kept by default (`--max-chars 0`); any positive limit is explicitly labeled as truncation. The prompt includes an exact JSON response template, and real non-fixture responses must cover every requested function ID exactly once. Ground-truth names and purposes are not inserted into the prompt. If a tool is unavailable, that material is marked unavailable/failed rather than replaced with invented output.
 
 For a rewrite prompt, add `--template rewrite`. Model-generated source is data and is **never executed by the host scorer**.
 
