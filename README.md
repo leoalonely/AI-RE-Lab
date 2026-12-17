@@ -37,7 +37,7 @@ py -3.11 -m ai_re_lab.cli build --variant all --config Release
 py -3.11 -m ai_re_lab.cli test --config Release
 ```
 
-`configure` uses the `Visual Studio 17 2022` generator and `-A x64`. Separate `build/A`, `build/B`, and `build/C` trees prevent compiler flags or artifacts from leaking between conditions.
+`configure` lets CMake select the newest installed Visual Studio generator and passes `-A x64`; use `--generator` to override it. Separate `build/A`, `build/B`, and `build/C` trees prevent compiler flags or artifacts from leaking between conditions. This supports both local VS2022 Build Tools and newer `windows-latest` runners.
 
 ## Complete local pipeline
 

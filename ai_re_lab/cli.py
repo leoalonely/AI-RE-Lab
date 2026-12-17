@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--variant", choices=["A", "B", "C", "all"], default="all")
         p.add_argument("--build-root", default="build")
         p.add_argument("--config", default="Release")
-        p.add_argument("--generator", default="Visual Studio 17 2022")
+        p.add_argument("--generator", help="CMake generator; by default CMake selects the newest installed Visual Studio")
     p = sub.add_parser("test")
     p.add_argument("--build-root", default="build")
     p.add_argument("--config", default="Release")
@@ -65,7 +65,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "configure":
         for variant in variants(args.variant):
-            run([find_tool("cmake"), "-S", str(ROOT), "-B", str(path(args.build_root) / variant), "-G", args.generator, "-A", "x64", f"-DAI_RE_VARIANT={variant}"])
+            arguments = [find_tool("cmake"), "-S", str(ROOT), "-B", str(path(args.build_root) / variant)]
+            if args.generator:
+                arguments += ["-G", args.generator]
+            if not args.generator or "Visual Studio" in args.generator:
+                arguments += ["-A", "x64"]
+            arguments += [f"-DAI_RE_VARIANT={variant}"]
+            run(arguments)
     elif args.command == "build":
         for variant in variants(args.variant):
             run([find_tool("cmake"), "--build", str(path(args.build_root) / variant), "--config", args.config, "--parallel"])
