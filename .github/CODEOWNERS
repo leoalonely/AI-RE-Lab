@@ -1,0 +1,3 @@
+# Code owner review becomes mandatory when the repository has multiple trusted maintainers.
+# Until then, main still requires PRs and successful CI without self-approval deadlock.
+* @leoalonely

@@ -1,12 +1,43 @@
 # AI-RE-Lab
 
-AI-RE-Lab is a public, reproducible **defensive measurement project**. It measures how conventional release hardening changes the static information available to AI-assisted reverse engineering, the observed analysis cost, and the functional/performance cost of the sample programs.
+[![Windows MSVC CI](https://github.com/leoalonely/AI-RE-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/leoalonely/AI-RE-Lab/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-It does **not** claim “AI-proof”, “unbreakable”, or “impossible to reverse engineer”. The research question is narrower: can we reduce static information exposure and increase analysis effort, and can we report that effect together with its cost?
+**A reproducible defensive benchmark for measuring the cost of AI-assisted static reverse engineering.** AI-RE-Lab compares ordinary release hardening choices and reports information exposure, function-purpose assessments, behavior-based restoration, analysis cost, and binary/runtime overhead together.
 
-**Pipeline validation completed; no real-model benchmark has been run.**
+## Why this exists
 
-The checked-in responses are explicitly labelled controlled fixtures, not AI outputs. No model API is called by the CLI.
+AI models are improving rapidly. Defenders should expect capable models to be used for unauthorized analysis, but “the model failed once” is not a security guarantee. This project studies the **shield side**: how to reduce static information exposure and increase analysis effort without hiding the functional or performance cost.
+
+It does **not** claim “AI-proof”, “unbreakable”, or “impossible to reverse engineer”. It is an experiment framework, not a packer, VM protector, license bypass, or anti-debugging product.
+
+## Research question in one view
+
+| Variant | Controlled condition |
+|---|---|
+| **A** | Same C17/MSVC Release build with symbols and full debug information |
+| **B** | Same source and `/O2`, with release symbols/debug information removed |
+| **C** | B plus reversible string hiding only; not cryptographic protection |
+
+The pipeline exports static materials, generates fixed prompts, ingests manually saved responses, validates their structure, applies separate reviewer labels, runs behavior tests for controlled fixtures, and generates traceable Markdown reports.
+
+## What has actually been verified
+
+- **12/12 CTest tests** and **13/13 Python tests** pass locally; GitHub Actions repeats the pipeline on `windows-latest`.
+- A/B/C each pass the same **54 public behavior cases** (math 19, parser 18, FSM 17) with identical observable behavior.
+- Ten binary-level probes confirm selected plaintext strings are present in B and absent in C.
+- The controlled correct fixture passes **19/19** math cases; the intentionally wrong fixture passes **17/19**, proving the scorer records failures.
+- **Pipeline validation completed; no real-model benchmark has been run.** Token, rounds, and model-analysis time remain `null`, not invented values.
+
+Read the [Chinese build story](docs/build-story.zh-CN.md) for the motivation, implementation decisions, failures fixed during development, and current evidence.
+
+## Who this is for
+
+- Defensive security researchers studying AI-assisted program analysis.
+- Software maintainers who want evidence about release hardening trade-offs.
+- Students learning reproducible C/Python experiments, behavior-based evaluation, and CI.
+
+Contributions are welcome through issues and pull requests. See [Contributing](CONTRIBUTING.md), [Governance](docs/governance.md), and the [threat model](docs/threat-model.md). Real model-generated rewrite code is never executed by the host scorer.
 
 ## Experiment variants
 
