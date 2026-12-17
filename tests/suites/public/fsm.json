@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "sample": "fsm",
+  "scope": "public",
+  "cases": [
+    {"name":"unlock_locked","args":["transition","locked","unlock"],"stdout":"next=idle\n"},
+    {"name":"start_idle","args":["transition","idle","start"],"stdout":"next=active\n"},
+    {"name":"stop_active","args":["transition","active","stop"],"stdout":"next=idle\n"},
+    {"name":"timeout_active","args":["transition","active","timeout"],"stdout":"next=idle\n"},
+    {"name":"fault_from_active","args":["transition","active","fault"],"stdout":"next=fault\n"},
+    {"name":"reset_fault","args":["transition","fault","reset"],"stdout":"next=locked\n"},
+    {"name":"lock_idle","args":["transition","idle","lock"],"stdout":"next=locked\n"},
+    {"name":"illegal_start_locked","args":["transition","locked","start"],"returncode":2,"stderr":"error:transition\n"},
+    {"name":"illegal_unlock_idle","args":["transition","idle","unlock"],"returncode":2,"stderr":"error:transition\n"},
+    {"name":"illegal_reset_active","args":["transition","active","reset"],"returncode":2,"stderr":"error:transition\n"},
+    {"name":"unknown_state","args":["transition","unknown","unlock"],"returncode":2,"stderr":"error:state\n"},
+    {"name":"unknown_event","args":["transition","locked","unknown"],"returncode":2,"stderr":"error:event\n"},
+    {"name":"normal_sequence","args":["run","unlock,start,stop,lock"],"stdout":"state=locked\nstate=idle\nstate=active\nstate=idle\nstate=locked\n"},
+    {"name":"fault_recovery_sequence","args":["run","unlock,start,fault,reset,unlock"],"stdout":"state=locked\nstate=idle\nstate=active\nstate=fault\nstate=locked\nstate=idle\n"},
+    {"name":"empty_event","args":["run",""],"stdout":"state=locked\n"},
+    {"name":"error_within_sequence","args":["run","unlock,unlock"],"stdout":"state=locked\nstate=idle\n","returncode":2,"stderr":"error:transition\n"},
+    {"name":"unknown_command","args":["unknown"],"returncode":2,"stderr":"usage: state_machine <transition|run|benchmark> ...\n"}
+  ]
+}

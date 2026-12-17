@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Human function assessment annotations",
+  "type": "object",
+  "required": ["schema_version", "experiment_id", "function_assessments"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "experiment_id": {"type": "string"},
+    "function_assessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["function_id", "assessment", "rationale"],
+        "properties": {
+          "function_id": {"type": "string"},
+          "assessment": {"enum": ["correct", "partial", "incorrect", "refusal"]},
+          "rationale": {"type": "string"}
+        }
+      }
+    }
+  }
+}

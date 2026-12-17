@@ -1,0 +1,11 @@
+{
+  "schema_version":"1.0",
+  "experiment_id":"controlled-fixture-correct-v1",
+  "function_assessments":[
+    {"function_id":"math.f1","assessment":"correct","rationale":"Inclusive clamp semantics are identified."},
+    {"function_id":"math.f2","assessment":"correct","rationale":"GCD and Euclid semantics are identified."},
+    {"function_id":"math.f3","assessment":"correct","rationale":"Primality and safe trial division are identified."},
+    {"function_id":"math.f4","assessment":"correct","rationale":"Factorial and overflow boundary are identified."},
+    {"function_id":"math.f5","assessment":"correct","rationale":"Strict unsigned decimal parsing and range checks are identified."}
+  ]
+}

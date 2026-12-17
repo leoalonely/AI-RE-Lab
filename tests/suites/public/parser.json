@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "sample": "parser",
+  "scope": "public",
+  "cases": [
+    {"name":"trim_record","args":["parse-line"," alpha = 42 "],"stdout":"alpha=42\n"},
+    {"name":"underscore_zero","args":["parse-line","_1=0"],"stdout":"_1=0\n"},
+    {"name":"maximum_value","args":["parse-line","limit=65535"],"stdout":"limit=65535\n"},
+    {"name":"value_overflow","args":["parse-line","limit=65536"],"returncode":2,"stderr":"error:value\n"},
+    {"name":"invalid_initial_key_character","args":["parse-line","1a=1"],"returncode":2,"stderr":"error:key\n"},
+    {"name":"invalid_key_character","args":["parse-line","a-b=1"],"returncode":2,"stderr":"error:key\n"},
+    {"name":"missing_value","args":["parse-line","a="],"returncode":2,"stderr":"error:value\n"},
+    {"name":"multiple_equals","args":["parse-line","a=1=2"],"returncode":2,"stderr":"error:syntax\n"},
+    {"name":"missing_equals","args":["parse-line","alpha"],"returncode":2,"stderr":"error:syntax\n"},
+    {"name":"sixteen_character_key","args":["parse-line","abcdefghijklmnop=7"],"stdout":"abcdefghijklmnop=7\n"},
+    {"name":"seventeen_character_key","args":["parse-line","abcdefghijklmnopq=7"],"returncode":2,"stderr":"error:key\n"},
+    {"name":"multiline_and_comment","args":["parse"],"stdin":"alpha=1\n# comment\n beta = 65535 \n","stdout":"alpha=1\nbeta=65535\n"},
+    {"name":"duplicate_key","args":["parse"],"stdin":"alpha=1\nalpha=2\n","returncode":2,"stderr":"error:duplicate:2\n"},
+    {"name":"error_line_number","args":["parse"],"stdin":"alpha=1\nbeta=no\n","returncode":2,"stderr":"error:value:2\n"},
+    {"name":"empty_input","args":["parse"],"stdin":"","stdout":""},
+    {"name":"blank_and_comment_only","args":["parse"],"stdin":" \n# nothing\n","stdout":""},
+    {"name":"too_many_records","args":["parse"],"stdin":"a=1\nb=2\nc=3\nd=4\ne=5\nf=6\ng=7\nh=8\ni=9\n","returncode":2,"stderr":"error:too-many-records:9\n"},
+    {"name":"unknown_command","args":["unknown"],"returncode":2,"stderr":"usage: text_parser <parse-line|parse|benchmark> ...\n"}
+  ]
+}

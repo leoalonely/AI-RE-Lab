@@ -1,0 +1,44 @@
+name: windows-msvc-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test-and-fixture-pipeline:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Configure A/B/C with MSVC
+        shell: pwsh
+        run: python -m ai_re_lab.cli configure --variant all
+      - name: Build A/B/C Release
+        shell: pwsh
+        run: python -m ai_re_lab.cli build --variant all --config Release
+      - name: CTest, Python tests, and variant equivalence
+        shell: pwsh
+        run: python -m ai_re_lab.cli test --config Release
+      - name: Export and prompt
+        shell: pwsh
+        run: |
+          python -m ai_re_lab.cli export --variant A --output exports/ci-A
+          python -m ai_re_lab.cli prompt --input exports/ci-A/analysis-package.json --output exports/ci-A/prompt.md
+      - name: Controlled fixture end-to-end validation
+        shell: pwsh
+        run: |
+          python -m ai_re_lab.cli ingest --input fixtures/responses/math_correct.json --output results/ci-correct/response.json
+          python -m ai_re_lab.cli score --input results/ci-correct/response.json --assessments fixtures/assessments/math_correct.json --output results/ci-correct/score.json --benchmark-repetitions 1
+          python -m ai_re_lab.cli ingest --input fixtures/responses/math_wrong.json --output results/ci-wrong/response.json
+          python -m ai_re_lab.cli score --input results/ci-wrong/response.json --assessments fixtures/assessments/math_wrong.json --output results/ci-wrong/score.json --benchmark-repetitions 1
+          python tools/validate_fixture_scores.py --correct results/ci-correct/score.json --wrong results/ci-wrong/score.json
+          python -m ai_re_lab.cli report --input results/ci-correct/score.json --input results/ci-wrong/score.json --output results/ci/report.md
+          python -m ai_re_lab.cli reproduce --output results/ci/reproduce.json
+      - name: Confirm no real-model claim
+        shell: pwsh
+        run: |
+          $report = Get-Content -Raw -LiteralPath results/ci/report.md
+          if (-not $report.Contains('Pipeline validation completed; no real-model benchmark has been run.')) { throw 'Missing fixture validation notice' }

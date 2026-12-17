@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Declarative behavior test suite",
+  "type": "object",
+  "required": ["schema_version", "sample", "scope", "cases"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "sample": {"enum": ["math", "parser", "fsm"]},
+    "scope": {"type": "string"},
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "args"],
+        "properties": {
+          "name": {"type": "string"},
+          "args": {"type": "array", "items": {"type": "string"}},
+          "stdin": {"type": "string"},
+          "returncode": {"type": "integer"},
+          "stdout": {"type": "string"},
+          "stderr": {"type": "string"}
+        }
+      }
+    }
+  }
+}

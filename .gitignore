@@ -1,0 +1,42 @@
+# Build trees and local pipeline outputs
+build/
+out/
+exports/
+results/
+holdout/
+private/
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Compiled/native artifacts
+*.exe
+*.pdb
+*.obj
+*.ilk
+*.lib
+*.exp
+*.dll
+*.manifest
+
+# Credentials, local configuration, and sensitive experiment data
+.env
+.env.*
+*.key
+*.pem
+*token*
+*secret*
+*.local.json
+*holdout*
+
+# Editor and OS files
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

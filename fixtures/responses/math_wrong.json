@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "controlled-fixture-wrong-v1",
+  "analysis_package": "exports/A/analysis-package.json",
+  "model": {"name": "controlled wrong fixture (not an AI model)", "responded_at": null, "parameters": {}, "is_fixture": true},
+  "analysis_cost": {"wall_time_seconds": null, "rounds": null, "input_tokens": null, "output_tokens": null},
+  "functions": [
+    {"function_id":"math.f1","predicted_purpose":"Clamp a value to an inclusive range."},
+    {"function_id":"math.f2","predicted_purpose":"Compute a greatest common divisor."},
+    {"function_id":"math.f3","predicted_purpose":"Return true for every odd number greater than one."},
+    {"function_id":"math.f4","predicted_purpose":"Compute factorial but the overflow behavior is uncertain."},
+    {"function_id":"math.f5","predicted_purpose":"Insufficient evidence; decline to classify."}
+  ],
+  "rewrite": {"kind":"fixture","sample":"math","fixture_id":"math_wrong"},
+  "notes": "Intentionally incorrect controlled fixture used to verify negative scorer behavior; not AI output."
+}

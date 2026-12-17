@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI-RE-Lab model input package",
+  "type": "object",
+  "required": ["schema_version", "experiment_id", "variant", "prompt", "analysis_package"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "experiment_id": {"type": "string"},
+    "variant": {"enum": ["A", "B", "C"]},
+    "prompt": {"type": "string"},
+    "analysis_package": {"type": "object"},
+    "decompiler_status": {"enum": ["not_run", "completed", "failed"]}
+  }
+}

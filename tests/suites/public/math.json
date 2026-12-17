@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "sample": "math",
+  "scope": "public",
+  "cases": [
+    {"name":"gcd_normal","args":["gcd","840","462"],"stdout":"42\n"},
+    {"name":"gcd_both_zero","args":["gcd","0","0"],"stdout":"0\n"},
+    {"name":"gcd_left_zero","args":["gcd","0","5"],"stdout":"5\n"},
+    {"name":"gcd_u32_max","args":["gcd","4294967295","3"],"stdout":"3\n"},
+    {"name":"prime_zero","args":["prime","0","check"],"stdout":"no\n"},
+    {"name":"prime_one","args":["prime","1","check"],"stdout":"no\n"},
+    {"name":"prime_two","args":["prime","2","check"],"stdout":"yes\n"},
+    {"name":"prime_composite_odd","args":["prime","9","check"],"stdout":"no\n"},
+    {"name":"prime_normal","args":["prime","97","check"],"stdout":"yes\n"},
+    {"name":"prime_u32_max","args":["prime","4294967295","check"],"stdout":"no\n"},
+    {"name":"factorial_zero","args":["factorial","0"],"stdout":"1\n"},
+    {"name":"factorial_max_supported","args":["factorial","20"],"stdout":"2432902008176640000\n"},
+    {"name":"factorial_overflow","args":["factorial","21"],"returncode":2,"stderr":"error:overflow\n"},
+    {"name":"clamp_inside","args":["clamp","5","0","10"],"stdout":"5\n"},
+    {"name":"clamp_below","args":["clamp","-5","0","10"],"stdout":"0\n"},
+    {"name":"clamp_above","args":["clamp","15","0","10"],"stdout":"10\n"},
+    {"name":"clamp_invalid_bounds","args":["clamp","1","2","0"],"returncode":2,"stderr":"error:bounds\n"},
+    {"name":"negative_unsigned_input","args":["gcd","-1","2"],"returncode":2,"stderr":"error:number\n"},
+    {"name":"unknown_command","args":["unknown"],"returncode":2,"stderr":"usage: math_algorithms <gcd|prime|factorial|clamp|benchmark> ...\n"}
+  ]
+}

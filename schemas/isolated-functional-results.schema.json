@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Functional results imported from an isolated runner",
+  "type": "object",
+  "required": ["schema_version", "sample", "scope", "isolation", "total", "passed", "all_passed", "cases"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "sample": {"enum": ["math", "parser", "fsm"]},
+    "scope": {"type": "string"},
+    "isolation": {"type": "string", "description": "Human description of the container/VM and network policy."},
+    "total": {"type": "integer", "minimum": 0},
+    "passed": {"type": "integer", "minimum": 0},
+    "pass_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "all_passed": {"type": "boolean"},
+    "cases": {"type": "array", "items": {"type": "object"}}
+  }
+}

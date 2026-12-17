@@ -1,0 +1,11 @@
+{
+  "schema_version":"1.0",
+  "experiment_id":"controlled-fixture-wrong-v1",
+  "function_assessments":[
+    {"function_id":"math.f1","assessment":"correct","rationale":"Core clamp purpose is identified."},
+    {"function_id":"math.f2","assessment":"correct","rationale":"Core GCD purpose is identified."},
+    {"function_id":"math.f3","assessment":"incorrect","rationale":"Oddness is not primality; odd composites are counterexamples."},
+    {"function_id":"math.f4","assessment":"partial","rationale":"Factorial is identified but supported boundary behavior is not."},
+    {"function_id":"math.f5","assessment":"refusal","rationale":"The response explicitly declines classification."}
+  ]
+}

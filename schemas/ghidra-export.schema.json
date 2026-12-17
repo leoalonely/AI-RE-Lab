@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Actual external Ghidra adapter input",
+  "type": "object",
+  "required": ["schema_version", "tool", "version", "samples"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "tool": {"type": "string"},
+    "version": {"type": "string"},
+    "samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["sample", "functions"],
+        "properties": {
+          "sample": {"enum": ["math", "parser", "fsm"]},
+          "functions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["function_id", "decompiled_c"],
+              "properties": {
+                "function_id": {"type": "string"},
+                "address": {"type": "string"},
+                "decompiled_c": {"type": "string", "minLength": 1}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

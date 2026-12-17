@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "samples": {
+    "math": [
+      {"function_id":"math.f1","source_name":"clamp_i32","purpose":"Clamp a signed 32-bit integer to an inclusive low/high interval; callers validate interval ordering."},
+      {"function_id":"math.f2","source_name":"gcd_u32","purpose":"Compute the greatest common divisor of two unsigned 32-bit integers, including gcd(0,0)=0."},
+      {"function_id":"math.f3","source_name":"is_prime_u32","purpose":"Decide whether an unsigned 32-bit integer is prime using trial division with an overflow-safe loop bound."},
+      {"function_id":"math.f4","source_name":"factorial_u32","purpose":"Compute factorial for inputs 0 through 20 in a 64-bit result and reject overflow above 20."},
+      {"function_id":"math.f5","source_name":"parse_u32","purpose":"Strictly parse a nonempty decimal string as an unsigned 32-bit integer, rejecting signs, junk, and overflow."}
+    ],
+    "parser": [
+      {"function_id":"parser.f1","source_name":"trim","purpose":"Trim leading and trailing C whitespace in place and return the first non-whitespace position."},
+      {"function_id":"parser.f2","source_name":"valid_key","purpose":"Validate a 1-16 character identifier key beginning with a letter or underscore and containing only alphanumerics or underscores."},
+      {"function_id":"parser.f3","source_name":"parse_value","purpose":"Strictly parse a decimal configuration value in the inclusive range 0-65535."},
+      {"function_id":"parser.f4","source_name":"parse_line","purpose":"Parse one mutable key=value line, trim both fields, reject malformed syntax, and produce a record."},
+      {"function_id":"parser.f5","source_name":"parse_text","purpose":"Parse bounded multiline text, skip blank/comment lines, enforce record and line limits, detect duplicates, and report line-specific errors."}
+    ],
+    "fsm": [
+      {"function_id":"fsm.f1","source_name":"state_name","purpose":"Return the printable name for a valid finite-state-machine state."},
+      {"function_id":"fsm.f2","source_name":"state_from_string","purpose":"Map an exact textual state name to its State enumeration value."},
+      {"function_id":"fsm.f3","source_name":"event_from_string","purpose":"Map an exact textual event name to its Event enumeration value and reject unknown events."},
+      {"function_id":"fsm.f4","source_name":"transition","purpose":"Apply the locked/idle/active/fault transition table, handle fault/reset rules, and reject illegal state-event pairs."}
+    ]
+  }
+}
