@@ -23,6 +23,7 @@ venv/
 *.exp
 *.dll
 *.manifest
+*.map
 
 # Credentials, local configuration, and sensitive experiment data
 .env

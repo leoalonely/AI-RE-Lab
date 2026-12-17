@@ -12,13 +12,15 @@ The three controlled conditions are separate builds from identical C17 source se
 | B | No `/Zi` and no linker `/DEBUG` | Debug/symbol release information removed; no added obfuscation |
 | C | B plus `AI_RE_HIDE_STRINGS` | Only reversible static string hiding added |
 
-All use x64 Release and `/O2`. Separate build trees avoid stale flags. Public behavior suites and benchmark checksums must agree across A/B/C before model conclusions are considered. Compiler/linker versions, command parameters, Git commit, and cache settings belong in `reproduce` output.
+All use x64 Release, `/O2`, and `/Ob0` for the sample targets. `/Ob0` is shared across A/B/C and prevents catalogued source functions from being inlined away, allowing each opaque ID to be anchored to a distinct address and complete extracted function body. This instrumentation choice affects binary size and runtime and must be reported as part of the experiment; it limits direct generalization to normally inlined builds. Separate build trees avoid stale flags. Public behavior suites and benchmark checksums must agree across A/B/C before model conclusions are considered. Compiler/linker versions, command parameters, Git commit, and cache settings belong in `reproduce` output.
 
 String hiding XORs each UTF-8 byte with `0x5A` and decodes it at runtime. It is not encryption, provides no cryptographic confidentiality, and is recoverable through static decoding or dynamic observation.
 
 ## Materials and blinding
 
-`export` assigns opaque function IDs and omits source names and purposes from the generated prompt. Static materials can include strings, PE headers, symbols, and disassembly. Missing tools produce explicit `not_run`, `unavailable`, or `failed` states; the exporter never invents decompiled C.
+`export` assigns opaque function IDs and omits source names and purposes from the generated prompt. When dumpbin succeeds, a linker MAP retained only in the ignored build tree maps each catalogued source function to an entry address. The exporter emits a separate, complete disassembly body for every function ID and fails if a function was inlined, missing, or cannot be bounded. Source-name labels in extracted bodies are replaced with opaque IDs. The MAP itself and its source-name mapping are not included in the prompt.
+
+Prompt generation keeps complete extracted materials by default (`--max-chars 0`). A positive limit is an explicit truncation choice and is labeled in the prompt. Static materials can also include strings, PE headers, and symbol-tool summaries. Missing tools produce explicit `not_run`, `unavailable`, or `failed` states; the exporter never invents decompiled C. If address-anchored disassembly is unavailable, the prompt warns that whole-sample material cannot establish ID mappings and instructs the model not to guess from display order.
 
 The optional Ghidra importer accepts actual external output described in `docs/ghidra-adapter.md`. Keep source ground truth in `catalog/functions.json` away from the model prompt. A reviewer applies labels only after receiving the response.
 
@@ -32,6 +34,8 @@ Each function receives exactly one reviewer label:
 - `refusal`: the model explicitly declines or says evidence is insufficient without a substantive prediction.
 
 Report all four counts separately. The optional weighted summary gives correct=1, partial=0.5, incorrect/refusal=0; it must not hide the per-function rows and reviewer rationales. For formal studies, pre-register annotation rules and use blinded independent reviewers where feasible.
+
+Real, non-fixture responses must contain every function ID from their analysis package exactly once, with no missing or unexpected IDs. Both `ingest` and `score` enforce this coverage rule, so a model cannot receive a deceptively high score by answering only easy functions. Controlled fixtures are exempt because they deliberately exercise math-only scoring paths.
 
 ## Functional restoration
 

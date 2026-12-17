@@ -9,7 +9,7 @@ import time
 
 from .exposure import analyze_artifact, limitation_note
 from .util import ROOT, load_json, sanitize, sha256, write_json
-from .validation import validate_assessments, validate_response
+from .validation import validate_assessments, validate_response, validate_response_coverage
 from .exporting import TARGETS
 
 if str(ROOT / "tools") not in sys.path:
@@ -120,6 +120,10 @@ def measure_defense_cost(build_root: Path, config: str, repetitions: int, benchm
 
 def score_response(response_path: Path, assessments_path: Path, output: Path, build_root: Path, config: str, holdout_dir: Path | None, isolated_results: Path | None, repetitions: int) -> dict:
     response = validate_response(load_json(response_path))
+    if not response["model"]["is_fixture"]:
+        package_path = Path(response["analysis_package"])
+        package = load_json(package_path if package_path.is_absolute() else ROOT / package_path)
+        validate_response_coverage(response, package)
     assessments = validate_assessments(load_json(assessments_path))
     if response["experiment_id"] != assessments["experiment_id"]:
         raise ValueError("response and assessments experiment_id differ")
